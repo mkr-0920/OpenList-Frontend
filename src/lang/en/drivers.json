@@ -184,9 +184,21 @@
       "stream": "Stream"
     },
     "upload_thread": "Upload thread",
-    "upload_thread-tips": "1\u003c=thread\u003c=32",
+    "upload_thread-tips": "1<=thread<=32",
     "username": "Username",
-    "validate_code": "Validate code"
+    "validate_code": "Validate code",
+    "download_thread": "Download threads",
+    "download_thread-tips": "Concurrent download threads, 1-128",
+    "download_part_size": "Download part size",
+    "download_part_size-tips": "Size of each part (MB), 1-64",
+    "preload_enabled": "Preload next episode",
+    "preload_enabled-tips": "Prefetch the head of the next file during WebDAV playback (requires native proxy)",
+    "preload_size": "Preload head size",
+    "preload_size-tips": "Size of the next file's head to prefetch (MB), 1-256",
+    "preload_trigger": "Preload trigger progress",
+    "preload_trigger-tips": "Fires once the current file passes this percentage, 0-99, 0 = immediately",
+    "preload_tail_size": "Preload tail size",
+    "preload_tail_size-tips": "Extra tail to prefetch (MB), 0 = off (for videos whose moov/index sits at the end of the file)"
   },
   "189CloudTV": {
     "access_token": "Access token",
@@ -210,7 +222,7 @@
       "personal": "Personal"
     },
     "upload_thread": "Upload thread",
-    "upload_thread-tips": "1\u003c=thread\u003c=32"
+    "upload_thread-tips": "1<=thread<=32"
   },
   "AList V3": {
     "forward_archive_requests": "Forward archive requests",
@@ -401,7 +413,7 @@
     "root_folder_path": "Root folder path",
     "upload_api": "Upload api",
     "upload_thread": "Upload thread",
-    "upload_thread-tips": "1\u003c=thread\u003c=32",
+    "upload_thread-tips": "1<=thread<=32",
     "upload_timeout": "Upload timeout",
     "upload_timeout-tips": "per-slice upload timeout in seconds",
     "use_dynamic_upload_api": "Use dynamic upload api",
@@ -419,7 +431,7 @@
       "root_only_file": "Root only file"
     },
     "upload_thread": "Upload thread",
-    "upload_thread-tips": "1\u003c=thread\u003c=32"
+    "upload_thread-tips": "1<=thread<=32"
   },
   "Bunny Storage": {
     "access_key": "Access key",
@@ -455,7 +467,7 @@
   },
   "Chunk": {
     "chunk_large_file_only": "Chunk large file only",
-    "chunk_large_file_only-tips": "chunk only if file size \u003e part_size",
+    "chunk_large_file_only-tips": "chunk only if file size > part_size",
     "chunk_prefix": "Chunk prefix",
     "chunk_prefix-tips": "the prefix of chunk folder",
     "custom_ext": "Custom ext",
@@ -746,7 +758,7 @@
     "refresh_token-tips": "login type is refresh_token,this is required",
     "root_folder_path": "Root folder path",
     "upload_thread": "Upload thread",
-    "upload_thread-tips": "1 \u003c= thread \u003c= 32"
+    "upload_thread-tips": "1 <= thread <= 32"
   },
   "HalalCloudOpen": {
     "client_id": "Client id",
@@ -758,7 +770,7 @@
     "timeout": "Timeout",
     "timeout-tips": "timeout in seconds",
     "upload_thread": "Upload thread",
-    "upload_thread-tips": "1 \u003c= thread \u003c= 32"
+    "upload_thread-tips": "1 <= thread <= 32"
   },
   "ILanZou": {
     "ip": "Ip",
@@ -901,7 +913,7 @@
     "sms_code": "Sms code",
     "sms_code-tips": "input 'send' send sms ",
     "upload_thread": "Upload thread",
-    "upload_thread-tips": "1\u003c=thread\u003c=32"
+    "upload_thread-tips": "1<=thread<=32"
   },
   "NeteaseMusic": {
     "cookie": "Cookie",
@@ -1033,7 +1045,27 @@
     },
     "root_folder_id": "Root folder id",
     "use_transcoding_address": "Use transcoding address",
-    "use_transcoding_address-tips": "You can watch the transcoded video and support 302 redirection"
+    "use_transcoding_address-tips": "You can watch the transcoded video and support 302 redirection",
+    "download_thread": "Download threads",
+    "download_thread-tips": "Concurrent download threads, 1-32",
+    "download_part_size": "Download part size",
+    "download_part_size-tips": "Size of each part (MB), 1-64",
+    "preload_enabled": "Preload next episode",
+    "preload_enabled-tips": "Prefetch the head of the next file during WebDAV playback (requires native proxy)",
+    "preload_mode": "Preload sizing mode",
+    "preload_mode-tips": "Prefetch a fixed size, or an amount derived from playback time. Duration mode falls back to size when the file carries no duration metadata.",
+    "preload_modes": {
+      "size": "By size",
+      "duration": "By playback time"
+    },
+    "preload_size": "Preload head size",
+    "preload_size-tips": "Size of the next file's head to prefetch (MB), 1-256",
+    "preload_duration": "Preload duration",
+    "preload_duration-tips": "How many minutes of the next file to prefetch, 1-60. Only used in \"By playback time\" mode; converted to bytes using the average bitrate of the whole file.",
+    "preload_trigger": "Preload trigger progress",
+    "preload_trigger-tips": "Fires once the current file passes this percentage, 0-99, 0 = immediately",
+    "preload_tail_size": "Preload tail size",
+    "preload_tail_size-tips": "Extra tail to prefetch (MB), 0 = off (for videos whose moov/index sits at the end of the file)"
   },
   "QuarkOpen": {
     "access_token": "Access token",
@@ -1389,7 +1421,27 @@
     },
     "root_folder_id": "Root folder id",
     "use_transcoding_address": "Use transcoding address",
-    "use_transcoding_address-tips": "You can watch the transcoded video and support 302 redirection"
+    "use_transcoding_address-tips": "You can watch the transcoded video and support 302 redirection",
+    "download_thread": "Download threads",
+    "download_thread-tips": "Concurrent download threads, 1-32",
+    "download_part_size": "Download part size",
+    "download_part_size-tips": "Size of each part (MB), 1-64",
+    "preload_enabled": "Preload next episode",
+    "preload_enabled-tips": "Prefetch the head of the next file during WebDAV playback (requires native proxy)",
+    "preload_mode": "Preload sizing mode",
+    "preload_mode-tips": "Prefetch a fixed size, or an amount derived from playback time. Duration mode falls back to size when the file carries no duration metadata.",
+    "preload_modes": {
+      "size": "By size",
+      "duration": "By playback time"
+    },
+    "preload_size": "Preload head size",
+    "preload_size-tips": "Size of the next file's head to prefetch (MB), 1-256",
+    "preload_duration": "Preload duration",
+    "preload_duration-tips": "How many minutes of the next file to prefetch, 1-60. Only used in \"By playback time\" mode; converted to bytes using the average bitrate of the whole file.",
+    "preload_trigger": "Preload trigger progress",
+    "preload_trigger-tips": "Fires once the current file passes this percentage, 0-99, 0 = immediately",
+    "preload_tail_size": "Preload tail size",
+    "preload_tail_size-tips": "Extra tail to prefetch (MB), 0 = off (for videos whose moov/index sits at the end of the file)"
   },
   "UCTV": {
     "device_id": "Device id",
@@ -1473,7 +1525,7 @@
     },
     "root_folder_id": "Root folder id",
     "upload_thread": "Upload thread",
-    "upload_thread-tips": "4\u003c=thread\u003c=32"
+    "upload_thread-tips": "4<=thread<=32"
   },
   "WoPan": {
     "access_token": "Access token",
@@ -1529,7 +1581,7 @@
     },
     "root_folder_path": "Root folder path",
     "smallChannelName": "SmallChannelName",
-    "smallChannelName-tips": "Channel name for regular files (typically \u003c20MB)",
+    "smallChannelName-tips": "Channel name for regular files (typically <20MB)",
     "token": "Token",
     "token-tips": "Authentication Token",
     "uploadThread": "UploadThread",
