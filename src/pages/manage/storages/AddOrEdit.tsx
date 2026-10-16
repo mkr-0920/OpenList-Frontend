@@ -127,7 +127,7 @@ const AddOrEdit = () => {
           full_name_path="storages.common.driver"
           options_prefix="drivers.drivers"
           driver="drivers"
-          onChange={(value) => {
+          onChange={(value: string) => {
             for (const item of drivers()[value].common) {
               setStorage(
                 item.name as keyof Storage,

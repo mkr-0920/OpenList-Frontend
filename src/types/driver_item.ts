@@ -1,8 +1,11 @@
 import { Type } from "."
 
-export interface DriverItem {
+export type DriverItem = {
+  [T in Exclude<Type, Type.MultiPath>]: DriverItemFields & { type: T }
+}[Exclude<Type, Type.MultiPath>]
+
+interface DriverItemFields {
   name: string
-  type: Type
   default: string
   options: string
   required?: boolean

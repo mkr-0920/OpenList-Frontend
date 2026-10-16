@@ -198,7 +198,19 @@
     "preload_trigger": "Preload trigger progress",
     "preload_trigger-tips": "Fires once the current file passes this percentage, 0-99, 0 = immediately",
     "preload_tail_size": "Preload tail size",
-    "preload_tail_size-tips": "Extra tail to prefetch (MB), 0 = off (for videos whose moov/index sits at the end of the file)"
+    "preload_tail_size-tips": "Extra tail to prefetch (MB), 0 = off (for videos whose moov/index sits at the end of the file)",
+    "username-tips": "Not needed when an access token or refresh token is provided",
+    "password-tips": "Not needed when an access token or refresh token is provided",
+    "sms_code": "SMS verification code",
+    "sms_code-tips": "Enter the SMS code requested by device verification and save again",
+    "device_id": "Device ID",
+    "device_id-tips": "DEVICEID cookie saved after device verification; keep it to avoid verifying again",
+    "client_sn": "Client serial number",
+    "client_sn-tips": "Optional serial number captured from the official client",
+    "jg_open_id": "Push ID",
+    "jg_open_id-tips": "Optional push ID reported by the official client",
+    "user_finger": "Device fingerprint",
+    "user_finger-tips": "Generated and saved automatically when empty"
   },
   "189CloudTV": {
     "access_token": "Access token",
