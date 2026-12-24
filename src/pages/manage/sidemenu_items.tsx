@@ -1,6 +1,7 @@
 import { SideMenuItemProps } from "./SideMenu"
 import {
   BsGearFill,
+  BsSpeedometer2,
   BsPaletteFill,
   BsCameraFill,
   BsWindow,
@@ -167,6 +168,12 @@ export const side_menu_items: SideMenuItem[] = [
     icon: BsPersonCircle,
     to: "/@manage/users",
     component: lazy(() => import("./users/Users")),
+  },
+  {
+    title: "manage.sidemenu.transfers",
+    icon: BsSpeedometer2,
+    to: "/@manage/transfers",
+    component: lazy(() => import("./Transfers")),
   },
   {
     title: "manage.sidemenu.storages",

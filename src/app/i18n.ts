@@ -1,5 +1,7 @@
 import * as i18n from "@solid-primitives/i18n"
 import { createResource, createSignal } from "solid-js"
+import zhCNTransfers from "./transfer-locales/zh-CN.json"
+import zhTWTransfers from "./transfer-locales/zh-TW.json"
 export { i18n }
 
 // glob search by Vite
@@ -41,6 +43,11 @@ export type Dictionary = i18n.Flatten<RawDictionary>
 
 // English dictionary cache for fallback
 let enDictCache: Dictionary | null = null
+// These strings ship with the monitor; Crowdin downloads replace src/lang/<locale>.
+const transferDictionaries: Record<string, typeof zhCNTransfers | undefined> = {
+  "zh-CN": zhCNTransfers,
+  "zh-TW": zhTWTransfers,
+}
 
 const fetchEnDict = async (): Promise<Dictionary> => {
   if (!enDictCache) {
@@ -52,6 +59,16 @@ const fetchEnDict = async (): Promise<Dictionary> => {
 
 // Fetch and flatten the dictionary, with English fallback
 const fetchDictionary = async (locale: Lang): Promise<Dictionary> => {
+  const transfers = transferDictionaries[locale]
+  const transferStrings = transfers && {
+    "manage.sidemenu.transfers": transfers.sidemenu.transfers,
+    ...Object.fromEntries(
+      Object.entries(transfers.transfers).map(([key, value]) => [
+        `manage.transfers.${key}`,
+        value,
+      ]),
+    ),
+  }
   try {
     const dict: RawDictionary = (await import(`~/lang/${locale}/entry.ts`)).dict
     const flatDict = i18n.flatten(dict)
@@ -59,7 +76,11 @@ const fetchDictionary = async (locale: Lang): Promise<Dictionary> => {
     // If not English, merge with English as fallback (English keys underneath, locale on top)
     if (locale !== "en") {
       const enDict = await fetchEnDict()
-      return { ...enDict, ...flatDict } as Dictionary
+      return {
+        ...enDict,
+        ...flatDict,
+        ...transferStrings,
+      }
     }
 
     return flatDict
@@ -67,7 +88,10 @@ const fetchDictionary = async (locale: Lang): Promise<Dictionary> => {
     console.error(`Error loading dictionary for locale: ${locale}`, err)
     // Fallback to English if the requested locale fails to load
     if (locale !== "en") {
-      return await fetchEnDict()
+      return {
+        ...(await fetchEnDict()),
+        ...transferStrings,
+      }
     }
     throw new Error(`Failed to load dictionary for ${locale}`)
   }
