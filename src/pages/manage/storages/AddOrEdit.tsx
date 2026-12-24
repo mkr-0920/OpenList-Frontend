@@ -21,6 +21,12 @@ import {
 import { createStore, produce } from "solid-js/store"
 import { Item } from "./Item"
 import { ResponsiveGrid } from "../common/ResponsiveGrid"
+import {
+  captchaDriver,
+  parseStorageCaptcha,
+  type StorageCaptcha,
+} from "./189CloudPCCaptcha"
+import { CaptchaChallenge } from "./StorageCaptcha"
 
 interface DriverInfo {
   common: DriverItem[]
@@ -59,6 +65,14 @@ const AddOrEdit = () => {
   const t = useT()
   const { params, to } = useRouter()
   const { id } = params
+  const [storage, setStorage] = createStore<Storage>({} as Storage)
+  const [addition, setAddition] = createStore<Addition>({})
+  const [captcha, setCaptcha] = createSignal<StorageCaptcha>()
+  const editing = () => Boolean(id || storage.id)
+  const clearCaptcha = () => {
+    setCaptcha(undefined)
+    setAddition("validate_code", "")
+  }
   const [driversLoading, loadDrivers] = useFetch(
     (): PResp<Drivers> => r.get("/admin/driver/list"),
     true,
@@ -83,6 +97,12 @@ const AddOrEdit = () => {
     handleResp(storageResp, async (storageData) => {
       setStorage(storageData)
       setAddition(JSON.parse(storageData.addition))
+      const challenge = parseStorageCaptcha(
+        storageData.driver,
+        storageData.status,
+      )
+      if (challenge) setAddition("validate_code", "")
+      setCaptcha(challenge)
       const driverResp = await loadDriver()
       handleResp(driverResp, (driverData) =>
         setDrivers({ [storage.driver]: driverData }),
@@ -94,11 +114,9 @@ const AddOrEdit = () => {
   } else {
     initAdd()
   }
-  const [storage, setStorage] = createStore<Storage>({} as Storage)
-  const [addition, setAddition] = createStore<Addition>({})
-  const [okLoading, ok] = useFetch((): PResp<{ id: number }> => {
+  const [okLoading, ok] = useFetch((): PResp<{ id: number } | null> => {
     setStorage("addition", JSON.stringify(addition))
-    return r.post(`/admin/storage/${id ? "update" : "create"}`, storage)
+    return r.post(`/admin/storage/${editing() ? "update" : "create"}`, storage)
   })
   const alert = createMemo(() => {
     const i = drivers()[storage.driver]?.config.alert
@@ -113,21 +131,24 @@ const AddOrEdit = () => {
     <MaybeLoading
       loading={id ? storageLoading() || driverLoading() : driversLoading()}
     >
-      <Heading mb="$2">{t(`global.${id ? "edit" : "add"}`)}</Heading>
+      <Heading mb="$2">{t(`global.${editing() ? "edit" : "add"}`)}</Heading>
       <VStack mb="$2" spacing="$2">
         <Item
           name="driver"
           default=""
-          readonly={id !== undefined}
+          readonly={editing()}
           required
           searchable
           type={Type.Select}
-          options={id ? storage.driver : Object.keys(drivers()).join(",")}
+          options={
+            editing() ? storage.driver : Object.keys(drivers()).join(",")
+          }
           value={storage.driver}
           full_name_path="storages.common.driver"
           options_prefix="drivers.drivers"
           driver="drivers"
           onChange={(value: string) => {
+            setCaptcha(undefined)
             for (const item of drivers()[value].common) {
               setStorage(
                 item.name as keyof Storage,
@@ -179,9 +200,24 @@ const AddOrEdit = () => {
                 driver={storage.driver}
                 value={addition[item.name] as any}
                 onChange={(val: any) => {
+                  if (
+                    captcha() &&
+                    val !== addition[item.name] &&
+                    ["login_type", "username", "password"].includes(item.name)
+                  ) {
+                    clearCaptcha()
+                  }
                   setAddition(item.name, val)
                 }}
-              />
+              >
+                <Show
+                  when={item.name === "validate_code" ? captcha() : undefined}
+                >
+                  {(challenge) => (
+                    <CaptchaChallenge challenge={challenge()} editing />
+                  )}
+                </Show>
+              </Item>
             )}
           </For>
         </Show>
@@ -199,11 +235,26 @@ const AddOrEdit = () => {
         <Button
           loading={okLoading()}
           onClick={async () => {
+            const driver = storage.driver
+            const manualCaptcha =
+              driver === captchaDriver && addition.login_type !== "qrcode"
             if (drivers()[storage.driver].config.need_ms) {
               notify.info(t("manage.add_storage-tips"))
               window.open(joinBase("/@manage/messenger"), "_blank")
             }
             const resp = await ok()
+            if (manualCaptcha) clearCaptcha()
+            const challenge =
+              resp.code === 200
+                ? undefined
+                : parseStorageCaptcha(driver, resp.message)
+            if (challenge) {
+              // Creation has already succeeded. Retry on this form using update.
+              if (resp.data?.id) setStorage("id", resp.data.id)
+              setCaptcha(challenge)
+              document.getElementById("validate_code")?.focus()
+              return
+            }
             // TODO maybe can use handleRrespWithNotifySuccess
             handleResp(
               resp,
@@ -211,15 +262,15 @@ const AddOrEdit = () => {
                 notify.success(t("global.save_success"))
                 to("/@manage/storages", false, { replace: true })
               },
-              (msg, code) => {
-                if (resp.data.id) {
+              () => {
+                if (resp.data?.id) {
                   to(`/@manage/storages/edit/${resp.data.id}`)
                 }
               },
             )
           }}
         >
-          {t(`global.${id ? "save" : "add"}`)}
+          {t(`global.${editing() ? "save" : "add"}`)}
         </Button>
         <Button
           colorScheme="accent"
@@ -265,6 +316,8 @@ const AddOrEdit = () => {
               JSON.parse(text)
             setStorage(obj)
             setAddition(JSON.parse(obj.addition))
+            if (obj.driver === captchaDriver) clearCaptcha()
+            else setCaptcha(undefined)
             setImportOpened(false)
             notify.success(t("storages.common.import_success"))
           } catch (e: any) {

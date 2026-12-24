@@ -1,5 +1,6 @@
 import * as i18n from "@solid-primitives/i18n"
 import { createResource, createSignal } from "solid-js"
+import { storageCaptchaDictionaries } from "./storage-captcha-locales"
 import zhCNTransfers from "./transfer-locales/zh-CN.json"
 import zhTWTransfers from "./transfer-locales/zh-TW.json"
 export { i18n }
@@ -59,6 +60,7 @@ const fetchEnDict = async (): Promise<Dictionary> => {
 
 // Fetch and flatten the dictionary, with English fallback
 const fetchDictionary = async (locale: Lang): Promise<Dictionary> => {
+  const storageCaptchaStrings = storageCaptchaDictionaries[locale]
   const transfers = transferDictionaries[locale]
   const transferStrings = transfers && {
     "manage.sidemenu.transfers": transfers.sidemenu.transfers,
@@ -78,6 +80,7 @@ const fetchDictionary = async (locale: Lang): Promise<Dictionary> => {
       const enDict = await fetchEnDict()
       return {
         ...enDict,
+        ...storageCaptchaStrings,
         ...flatDict,
         ...transferStrings,
       }
@@ -90,6 +93,7 @@ const fetchDictionary = async (locale: Lang): Promise<Dictionary> => {
     if (locale !== "en") {
       return {
         ...(await fetchEnDict()),
+        ...storageCaptchaStrings,
         ...transferStrings,
       }
     }

@@ -9,7 +9,7 @@ import {
   Textarea,
 } from "@hope-ui/solid"
 import { Match, Show, Switch } from "solid-js"
-import type { Accessor } from "solid-js"
+import type { Accessor, JSXElement } from "solid-js"
 import { useT } from "~/hooks"
 import { DriverItem, Type } from "~/types"
 import { SelectOptions } from "~/components"
@@ -19,6 +19,7 @@ export type ItemProps = DriverItem & {
   full_name_path?: string
   options_prefix?: string
   driver?: string
+  children?: JSXElement
 } & (
     | {
         type: Type.Bool
@@ -66,6 +67,7 @@ const Item = (props: ItemProps) => {
             : `drivers.${props.driver}.${props.name}`,
         )}
       </FormLabel>
+      {props.children}
       <Switch fallback={<Center>{t("settings.unknown_type")}</Center>}>
         <Match when={props.type === Type.String}>
           <Input

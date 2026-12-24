@@ -27,6 +27,8 @@ import {
   nearlyFull,
 } from "~/utils"
 import { DeletePopover } from "../common/DeletePopover"
+import { parseStorageCaptcha } from "./189CloudPCCaptcha"
+import { CaptchaChallenge } from "./StorageCaptcha"
 
 interface StorageProps {
   storage: Storage
@@ -61,6 +63,13 @@ function StorageOp(props: StorageProps) {
         colorScheme={props.storage.disabled ? "success" : "warning"}
         onClick={async () => {
           const resp = await enableOrDisable()
+          if (
+            resp.code !== 200 &&
+            parseStorageCaptcha(props.storage.driver, resp.message)
+          ) {
+            props.refresh()
+            return
+          }
           handleRespWithNotifySuccess(resp, () => {
             props.refresh()
           })
@@ -105,6 +114,34 @@ function StorageUsage(props: { details: MountDetails | undefined }) {
   )
 }
 
+function StorageStatus(props: { storage: Storage; grid?: boolean }) {
+  const t = useT()
+  const status = () =>
+    t(
+      `storages.table_fields.status.${props.storage.status}`,
+      undefined,
+      props.storage.status,
+    )
+  return (
+    <Show
+      when={parseStorageCaptcha(props.storage.driver, props.storage.status)}
+      fallback={
+        props.grid ? (
+          <Box
+            css={{ wordBreak: "break-all" }}
+            overflowX="auto"
+            innerHTML={status()}
+          />
+        ) : (
+          status()
+        )
+      }
+    >
+      {(challenge) => <CaptchaChallenge challenge={challenge()} />}
+    </Show>
+  )
+}
+
 export function StorageGridItem(props: StorageProps) {
   const t = useT()
   return (
@@ -144,15 +181,7 @@ export function StorageGridItem(props: StorageProps) {
       </HStack>
       <HStack>
         <Text>{t("storages.common.status")}:&nbsp;</Text>
-        <Box
-          css={{ wordBreak: "break-all" }}
-          overflowX="auto"
-          innerHTML={t(
-            `storages.table_fields.status.${props.storage.status}`,
-            undefined,
-            props.storage.status,
-          )}
-        />
+        <StorageStatus storage={props.storage} grid />
       </HStack>
       <Text css={{ wordBreak: "break-all" }}>{props.storage.remark}</Text>
       <HStack spacing="$2">
@@ -173,11 +202,7 @@ export function StorageListItem(props: StorageProps) {
         <StorageUsage details={props.storage.mount_details} />
       </Td>
       <Td>
-        {t(
-          `storages.table_fields.status.${props.storage.status}`,
-          undefined,
-          props.storage.status,
-        )}
+        <StorageStatus storage={props.storage} />
       </Td>
       <Td>{props.storage.remark}</Td>
       <Td>

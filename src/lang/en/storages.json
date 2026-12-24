@@ -50,6 +50,12 @@
     "enable_sign": "Enable sign",
     "disable_index": "Disable index"
   },
+  "captcha": {
+    "image": "189 Cloud login verification code",
+    "enter": "Enter the code shown, then save.",
+    "edit": "Image verification required. Edit this storage to continue.",
+    "unavailable": "The verification image couldn't be displayed. Leave the code blank and try saving again."
+  },
   "table_fields": {
     "status": {
       "work": "Working",
